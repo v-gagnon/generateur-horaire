@@ -19,56 +19,39 @@
                 <label for="nomCours">Nom :</label>
                 <input type="text" id="nomCours" placeholder="ex: Analyse 1">
             </div>
-            <div class="inline-group">
-                <label for="coursObligatoire">Obligatoire :</label>
-                <input type="checkbox" id="coursObligatoire">
-            </div>
         </div>
 
-        <div id="groupsContainer">
-        </div>
+        <div id="groupsContainer"></div>
 
         <div class="button-group">
             <button type="button" onclick="addGroup()">+ Ajouter un groupe</button>
-            <button type="button" onclick="submitCourse()">Ajouter au tableau</button>
+            <button type="button" class="btn-secondary" onclick="submitCourse()">Ajouter au tableau</button>
         </div>
     </section>
 
     <section class="table-section">
-        <h2>Liste des cours</h2>
-        <div class="courses-board">
-            <div class="course-column">
-                <h3>Obligatoires</h3>
-                <ul id="mandatoryList"></ul>
-            </div>
-            <div class="course-column">
-                <h3>Optionnels</h3>
-                <ul id="optionalList"></ul>
-            </div>
+        <div class="section-header-row">
+            <h2>Liste des cours</h2>
+            <span id="courseCountLabel" class="muted-count">0 cours</span>
         </div>
 
-        <div id="detailsContainer">
-        </div>
+        <ul id="courseList" class="unified-course-list"></ul>
+        <p id="emptyCourseListMsg" class="empty-list-msg">Aucun cours ajouté pour le moment.</p>
+
+        <div id="detailsContainer"></div>
     </section>
 
-    <section class="generation-section">
-        <h2>Génération de l'horaire</h2>
-        <div class="generation-controls">
-            <div class="inline-group">
-                <label for="numOptionnels">Nombre de cours optionnels à inclure :</label>
-                <input type="number" id="numOptionnels" name="numOptionnels" min="0" max="15" value="0">
+    <section class="actions-section">
+        <div class="actions-bar">
+            <div class="session-actions">
+                <button type="button" onclick="loadData()">Charger</button>
+                <button type="button" onclick="saveData()">Sauvegarder</button>
+                <button type="button" onclick="manageSaves()">Gérer les sauvegardes</button>
+                <button type="button" class="btn-danger-outline" onclick="confirmReset()">Réinitialiser</button>
             </div>
-
-            <button type="button" onclick="sendBufferToJava()">Générer horaires</button>
-        </div>
-    </section>
-
-    <section class="save-section">
-        <div class="button-group">
-            <button type="button" onclick="loadData()">Charger</button>
-            <button type="button" onclick="saveData()">Sauvegarder</button>
-            <button type="button" onclick="manageSaves()">Gérer les sauvegardes</button>
-            <button type="button" onclick="confirmReset()">Réinitialiser</button>
+            <button type="button" class="btn-primary btn-generate" onclick="sendBufferToJava()">
+                Générer les horaires
+            </button>
         </div>
     </section>
 
@@ -77,15 +60,75 @@
 <div class="horaires-container hidden">
     <div class="schedule-nav" id="scheduleNav"></div>
 
+    <div class="schedule-status-bar" id="scheduleStatusBar"></div>
+
     <div class="schedule-grid" id="scheduleGrid"></div>
 
     <div id="noScheduleMessage" class="no-schedule-msg">
         <h2>Aucun horaire valide</h2>
+        <p>Essayez d'assouplir les critères dans le panneau de filtres ou de modifier vos cours.</p>
     </div>
 
     <div class="button-group schedule-actions">
         <button type="button" onclick="returnToForm()">Modifier les cours</button>
-        <button type="button" id="btnEffacer" onclick="deleteCurrentSchedule()">Effacer</button>
+        <button type="button" class="btn-secondary" id="btnFiltres" onclick="openFilterDrawer()">
+            Filtres <span id="filterBadge" class="filter-badge hidden">0</span>
+        </button>
+        <button type="button" id="btnPin" onclick="togglePinCurrentSchedule()">Épingler</button>
+        <button type="button" class="btn-danger-outline" id="btnEffacer" onclick="deleteCurrentSchedule()">Effacer</button>
+    </div>
+</div>
+
+<!-- Panneau latéral de filtrage -->
+<div id="filterBackdrop" class="drawer-backdrop hidden" onclick="closeFilterDrawer()"></div>
+<aside id="filterDrawer" class="filter-drawer hidden" aria-label="Filtres d'horaire">
+    <div class="drawer-header">
+        <h2>Filtres d'horaire</h2>
+        <button type="button" class="icon-close-btn" onclick="closeFilterDrawer()" title="Fermer">×</button>
+    </div>
+
+    <div class="drawer-body">
+        <div class="filter-block">
+            <label for="filterTotalCourses" class="filter-label">Nombre de cours total</label>
+            <div class="total-courses-row">
+                <input type="number" id="filterTotalCourses" min="1" placeholder="Tous">
+                <span class="filter-hint">Laisser vide pour ne pas limiter</span>
+            </div>
+        </div>
+
+        <div class="filter-block">
+            <div class="filter-block-header">
+                <span class="filter-label">Contient X cours parmi</span>
+                <button type="button" class="btn-small" onclick="addIncludeRule()">+ Ajouter une règle</button>
+            </div>
+            <div id="includeRulesContainer" class="include-rules-container"></div>
+            <p id="noIncludeRulesMsg" class="filter-hint">Aucune règle d'inclusion active.</p>
+        </div>
+
+        <div class="filter-block">
+            <span class="filter-label">Ne contient pas</span>
+            <div id="excludePickerContainer"></div>
+        </div>
+    </div>
+
+    <div class="drawer-footer">
+        <button type="button" onclick="resetFilters()">Réinitialiser</button>
+        <button type="button" class="btn-primary" onclick="applyFilters()">Appliquer les filtres</button>
+    </div>
+</aside>
+
+<!-- Fenêtre de détails d'un cours dans la grille horaire -->
+<div id="courseDetailBackdrop" class="modal-backdrop hidden" onclick="closeCourseDetailModal(event)">
+    <div id="courseDetailModal" class="course-detail-modal" onclick="event.stopPropagation()">
+        <div class="modal-color-bar" id="courseDetailColorBar"></div>
+        <div class="modal-header">
+            <h3 id="courseDetailTitle"></h3>
+            <button type="button" class="icon-close-btn" onclick="closeCourseDetailModal()" title="Fermer">×</button>
+        </div>
+        <div id="courseDetailContent" class="modal-body"></div>
+        <div class="modal-footer">
+            <button type="button" onclick="closeCourseDetailModal()">Fermer</button>
+        </div>
     </div>
 </div>
 

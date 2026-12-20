@@ -2,34 +2,123 @@
 Général
 ========================================================================= */
 
-body {
-    font-family: sans-serif;
-    margin: 20px;
+* {
     box-sizing: border-box;
 }
 
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 20px;
+    color: #222;
+    background: #fafafa;
+}
+
 section {
-    border: 1px solid #ccc;
+    border: 1px solid #d4d4d4;
+    border-radius: 6px;
     padding: 20px;
+    background: #fff;
 }
 
 h2 {
     margin-top: 0;
-    font-size: 1.5em;
+    font-size: 1.4em;
     border-bottom: 1px solid #eee;
     padding-bottom: 10px;
 }
 
 h3 {
     margin-top: 0;
-    font-size: 1.2em;
+    font-size: 1.15em;
+}
+
+button {
+    padding: 7px 14px;
+    border: 1px solid #c5c5c5;
+    border-radius: 4px;
+    background: #f5f5f5;
+    color: #222;
+    cursor: pointer;
+    font-size: 0.92em;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+button:hover:not(:disabled) {
+    background: #e9eef3;
+    border-color: #a5b4c4;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background: #2f7ed8;
+    border-color: #266ab8;
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #256bc0;
+    border-color: #1f5ba3;
+}
+
+.btn-secondary {
+    background: #edf4fc;
+    border-color: #9ec3ea;
+    color: #1c5391;
+    font-weight: 500;
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: #dcebfb;
+}
+
+.btn-danger-outline {
+    background: #fff;
+    border-color: #e2a5a1;
+    color: #b5342a;
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+    background: #fdf0ef;
+    border-color: #d47972;
+}
+
+.btn-small {
+    padding: 4px 10px;
+    font-size: 0.85em;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+    padding: 6px 8px;
+    border: 1px solid #c8c8c8;
+    border-radius: 4px;
+    font-size: 0.92em;
+    background: #fff;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus {
+    outline: none;
+    border-color: #2f7ed8;
 }
 
 .button-group {
     display: flex;
     justify-content: center;
-    gap: 15px;
+    flex-wrap: wrap;
+    gap: 12px;
     margin-top: 10px;
+}
+
+.hidden {
+    display: none !important;
 }
 
 /* =========================================================================
@@ -39,13 +128,9 @@ Page form
 .form-container {
     display: flex;
     flex-direction: column;
-    gap: 30px;
-    max-width: 900px;
+    gap: 24px;
+    max-width: 920px;
     margin: 0 auto;
-}
-
-.form-container.hidden {
-    display: none;
 }
 
 /* =========================================================================
@@ -55,33 +140,45 @@ Section form
 .form-section {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
 }
 
 .course-base-info {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 16px;
 }
 
-.inline-group input[type="text"] {
-    width: 300px;
+.inline-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.course-base-info .inline-group {
+    flex: 1 1 280px;
+}
+
+.course-base-info .inline-group input[type="text"] {
+    flex: 1;
+    min-width: 180px;
 }
 
 .group-card {
     border: 1px solid #ddd;
     margin: 10px 0;
-    border-radius: 4px;
+    border-radius: 5px;
+    overflow: hidden;
 }
 
 .group-header {
-    background: #f8f9fa;
-    padding: 10px;
+    background: #f5f7f9;
+    padding: 10px 14px;
     cursor: pointer;
     display: flex;
     justify-content: space-between;
-    font-weight: bold;
+    font-weight: 600;
 }
 
 .group-content {
@@ -90,10 +187,30 @@ Section form
     border-top: 1px solid #ddd;
 }
 
-.group-content.visible { /* Lorsque le groupe est déplié */
+.group-content.visible {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
+}
+
+.group-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+}
+
+.group-meta-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.9em;
+    font-weight: 500;
+}
+
+.group-meta-field .optional-tag {
+    font-weight: normal;
+    color: #777;
+    font-size: 0.88em;
 }
 
 .periods-container {
@@ -104,52 +221,80 @@ Section form
 
 .period-row {
     display: flex;
-    gap: 25px;
+    flex-wrap: wrap;
+    gap: 12px;
     align-items: center;
 }
 
+.period-local {
+    width: 140px;
+}
+
+.period-local-tag {
+    color: #555;
+    font-size: 0.92em;
+}
+
+.modal-periods-list li.clicked-period {
+    font-weight: 600;
+    color: #111;
+}
+
 /* =========================================================================
-Section tableau
+Section liste des cours (unifiée)
 ========================================================================= */
-.courses-board {
+
+.section-header-row {
     display: flex;
-    flex-direction: row;
-    gap: 20px;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 15px;
 }
 
-@media (max-width: 600px) {
-    .courses-board {
-        flex-direction: column;
-    }
+.section-header-row h2 {
+    border-bottom: none;
+    margin-bottom: 0;
 }
 
-.course-column {
-    flex: 1;
-    border: 1px dashed #aaa;
-    padding: 15px;
+.muted-count {
+    color: #666;
+    font-size: 0.9em;
 }
 
-#mandatoryList, #optionalList {
-    display: flex;
-    flex-direction: column;
+.unified-course-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 10px;
     padding: 0;
     margin: 0;
     list-style: none;
 }
 
+.empty-list-msg {
+    color: #777;
+    font-style: italic;
+    margin: 8px 0 0 0;
+}
+
 .course-item {
-    border: 1px solid #eee;
+    border: 1px solid #e2e6ea;
     border-radius: 5px;
-    background: #fdfdfd;
+    background: #fcfcfc;
     display: flex;
     overflow: hidden;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.15s, border-color 0.15s;
 }
 
 .course-item:hover {
-    background: #f0f4f8;
+    background: #eef5fc;
+    border-color: #b4d1f0;
+}
+
+.course-item-content {
+    width: 100%;
+    padding: 10px 12px;
 }
 
 #detailsContainer {
@@ -157,39 +302,67 @@ Section tableau
 }
 
 #detailsContainer.visible {
-    border: 1px solid #ccc;
-    padding: 20px;
-    margin-top: 20px;
+    border: 1px solid #d4d4d4;
+    border-radius: 5px;
+    background: #fafbfd;
+    padding: 18px;
+    margin-top: 18px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 14px;
+}
+
+.detail-group {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eaeaea;
+}
+
+.detail-group:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.detail-meta-list {
+    margin: 4px 0 6px 0;
+    font-size: 0.9em;
+    color: #444;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
 }
 
 /* =========================================================================
-Section génération
+Section actions unifiée (sauvegarde + génération)
 ========================================================================= */
-.generation-controls {
+
+.actions-section {
+    padding: 16px 20px;
+}
+
+.actions-bar {
     display: flex;
-    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.session-actions {
+    display: flex;
     flex-wrap: wrap;
     gap: 10px;
 }
 
-.generation-controls :last-child{
-    margin: auto;
-}
-
-.inline-group input[type="number"] {
-    width: 40px;
+.btn-generate {
+    padding: 10px 22px;
+    font-size: 1em;
 }
 
 /* =========================================================================
 Page horaires
 ========================================================================= */
-
-.horaires-container.hidden {
-    display: none;
-}
 
 .horaires-container {
     display: flex;
@@ -200,33 +373,89 @@ Page horaires
 
 .schedule-nav {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     overflow-x: auto;
     width: 100%;
-    padding-bottom: 15px;
+    padding-bottom: 12px;
     border-bottom: 1px solid #ccc;
-    margin-bottom: 20px;
+    margin-bottom: 12px;
 }
 
 .schedule-nav button {
-    padding: 8px 16px;
-    cursor: pointer;
-    background: #aaa;
+    padding: 8px 14px;
+    background: #e4e7eb;
+    border: 1px solid #c9ced4;
     border-radius: 4px;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .schedule-nav button:hover {
-    background: #f0f4f8;
+    background: #eef4fa;
+}
+
+.schedule-nav button.pinned-tab {
+    background: #fff8e6;
+    border-color: #e6c26e;
+    color: #6b4c00;
+}
+
+.schedule-nav button.pinned-tab:hover {
+    background: #ffefc4;
 }
 
 .schedule-nav button.active {
-    background: #a4cef3;
+    background: #2f7ed8;
+    border-color: #2466b0;
+    color: #fff;
+    font-weight: 600;
+}
+
+.schedule-nav button.pinned-tab.active {
+    background: #d49419;
+    border-color: #b57b0e;
+    color: #fff;
+}
+
+.pin-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    fill: currentColor;
+}
+
+.schedule-status-bar {
+    width: 100%;
+    max-width: 940px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-size: 0.88em;
+    color: #555;
+}
+
+.status-pill {
+    background: #edf4fc;
+    border: 1px solid #c3dcf7;
+    color: #1e528c;
+    padding: 2px 9px;
+    border-radius: 12px;
+    font-size: 0.92em;
+}
+
+.status-pill.exclude-pill {
+    background: #fdf0ef;
+    border-color: #f0c2be;
+    color: #9e2d24;
 }
 
 .schedule-grid {
     display: grid;
-    grid-template-columns: 40px repeat(5, 180px);
+    grid-template-columns: 45px repeat(5, 180px);
     background-color: #fdfdfd;
     border: 1px solid #ccc;
     position: relative;
@@ -238,7 +467,6 @@ Page horaires
     padding: 10px 0;
     border-bottom: 2px solid #ccc;
     background: #f4f4f4;
-    box-sizing: border-box;
 }
 
 .time-label {
@@ -252,11 +480,9 @@ Page horaires
 .grid-cell {
     border-bottom: 1px dashed #e0e0e0;
     border-right: 1px dashed #e0e0e0;
-    box-sizing: border-box;
 }
 
 .class-block {
-    box-sizing: border-box;
     color: white;
     font-size: 0.75em;
     overflow: hidden;
@@ -264,18 +490,388 @@ Page horaires
     flex-direction: column;
     justify-content: center;
     text-align: center;
+    padding: 2px 4px;
     z-index: 10;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: filter 0.15s, transform 0.1s;
+}
+
+.class-block:hover {
+    filter: brightness(0.92);
+    outline: 2px solid rgba(0, 0, 0, 0.25);
+    z-index: 15;
 }
 
 .no-schedule-msg {
     flex-grow: 1;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
-    height: 400px;
+    height: 360px;
     color: #666;
+    text-align: center;
+}
+
+.no-schedule-msg h2 {
+    border-bottom: none;
+    margin-bottom: 6px;
 }
 
 .schedule-actions {
-    margin-top: 30px;
+    margin-top: 24px;
+}
+
+.btn-pinned-active {
+    background: #fff4d6;
+    border-color: #e0b54c;
+    color: #704e00;
+    font-weight: 600;
+}
+
+.btn-pinned-active:hover:not(:disabled) {
+    background: #ffe8ad;
+}
+
+.filter-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    margin-left: 5px;
+    border-radius: 9px;
+    background: #2f7ed8;
+    color: #fff;
+    font-size: 0.78em;
+    font-weight: 700;
+}
+
+/* =========================================================================
+Panneau latéral de filtrage (Drawer)
+========================================================================= */
+
+.drawer-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 900;
+}
+
+.filter-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 430px;
+    max-width: 92vw;
+    background: #fff;
+    box-shadow: -4px 0 18px rgba(0, 0, 0, 0.18);
+    z-index: 950;
+    display: flex;
+    flex-direction: column;
+}
+
+.drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e2e2e2;
+}
+
+.drawer-header h2 {
+    border-bottom: none;
+    margin: 0;
+    padding: 0;
+    font-size: 1.25em;
+}
+
+.icon-close-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.5em;
+    line-height: 1;
+    padding: 2px 8px;
+    color: #555;
+}
+
+.icon-close-btn:hover {
+    background: #f0f0f0;
+    color: #111;
+}
+
+.drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.drawer-footer {
+    padding: 14px 20px;
+    border-top: 1px solid #e2e2e2;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    background: #fafafa;
+}
+
+.filter-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #efefef;
+}
+
+.filter-block:last-child {
+    border-bottom: none;
+}
+
+.filter-block-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.filter-label {
+    font-weight: 600;
+    font-size: 0.95em;
+    color: #222;
+}
+
+.filter-hint {
+    font-size: 0.84em;
+    color: #777;
+    margin: 0;
+}
+
+.total-courses-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.total-courses-row input[type="number"] {
+    width: 80px;
+}
+
+.include-rules-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.include-rule-card {
+    border: 1px solid #dce2e8;
+    border-radius: 5px;
+    padding: 12px;
+    background: #fafbfd;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.include-rule-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.include-rule-count {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9em;
+}
+
+.include-rule-count input[type="number"] {
+    width: 60px;
+    text-align: center;
+}
+
+/* =========================================================================
+Sélecteur multi-cours avec recherche (SIGLE - NOM)
+========================================================================= */
+
+.course-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.picker-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.picker-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #e6f0fb;
+    border: 1px solid #b5d3f5;
+    color: #1a4b85;
+    padding: 3px 8px;
+    border-radius: 14px;
+    font-size: 0.84em;
+}
+
+.picker-tag.exclude-tag {
+    background: #fdecec;
+    border-color: #f2bcbc;
+    color: #9e2a2a;
+}
+
+.picker-tag-remove {
+    background: transparent;
+    border: none;
+    padding: 0 2px;
+    font-size: 1.1em;
+    line-height: 1;
+    color: inherit;
+    cursor: pointer;
+}
+
+.picker-tag-remove:hover {
+    background: transparent;
+    opacity: 0.7;
+}
+
+.picker-input-wrapper {
+    position: relative;
+}
+
+.picker-search {
+    width: 100%;
+}
+
+.picker-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 185px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #bfc9d4;
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    z-index: 1000;
+}
+
+.picker-option {
+    padding: 8px 10px;
+    font-size: 0.88em;
+    cursor: pointer;
+    border-bottom: 1px solid #f2f2f2;
+}
+
+.picker-option:last-child {
+    border-bottom: none;
+}
+
+.picker-option:hover {
+    background: #eef5fc;
+}
+
+.picker-empty {
+    padding: 8px 10px;
+    font-size: 0.85em;
+    color: #888;
+    font-style: italic;
+}
+
+/* =========================================================================
+Modale de détails d'un cours dans l'horaire
+========================================================================= */
+
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 1100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.course-detail-modal {
+    width: 420px;
+    max-width: 95vw;
+    background: #fff;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+
+.modal-color-bar {
+    height: 7px;
+    width: 100%;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px 10px 18px;
+    border-bottom: 1px solid #eee;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 1.15em;
+}
+
+.modal-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.94em;
+}
+
+.modal-info-row {
+    display: flex;
+    gap: 8px;
+}
+
+.modal-info-label {
+    font-weight: 600;
+    min-width: 95px;
+    color: #444;
+}
+
+.modal-muted {
+    color: #888;
+    font-style: italic;
+}
+
+.modal-periods-list {
+    margin: 4px 0 0 0;
+    padding-left: 18px;
+}
+
+.modal-footer {
+    padding: 12px 18px;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end;
+    background: #fafafa;
 }

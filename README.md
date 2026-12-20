@@ -11,7 +11,6 @@ Aucune installation d'environnement de programmation ou de machine virtuelle Jav
    * **macOS** : Téléchargez le fichier `GenerateurHoraires-macOS-arm64.dmg`. Double-cliquez et glissez l'application dans votre dossier *Applications*.
    * **Windows** : Téléchargez le fichier `GenerateurHoraires-1.0-x64.exe` et lancez l'installation.
    * **Linux / Ubuntu** : Téléchargez et installez le fichier `generateur-horaires_1.0_arm64.deb`.
-3. Lancez l'application.
 
 ### MacOS
 
@@ -73,7 +72,7 @@ Instructions destinées aux développeurs souhaitant cloner le code source ou co
      --type dmg \
      --input target/ \
      --name "GenerateurHoraires" \
-     --main-jar schedule-generator-1.0-SNAPSHOT.jar \
+     --main-jar schedule-generator-1.1.jar \
      --main-class com.vincentgagnon.horaires.Launcher \
      --icon deploy/logo.icns
    ```
@@ -96,5 +95,9 @@ Instructions destinées aux développeurs souhaitant cloner le code source ou co
    mvnw.cmd clean javafx:run
    ```
 
+## Utilisation de l'IA
+
+Une IA générative a été utilisée pour créer une partie importante du frontend, ainsi que l'interface entre le frontend et le backend.
+
 ---
-Créé par Vincent Gagnon - Étudiant en Mathématiques et Informatique (UdeM)
+Créé par Vincent Gagnon

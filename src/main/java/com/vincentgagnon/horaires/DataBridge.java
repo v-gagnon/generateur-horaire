@@ -1,16 +1,17 @@
 package com.vincentgagnon.horaires;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import javafx.application.Platform;
 import javafx.scene.web.WebEngine;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import netscape.javascript.JSObject;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.charset.StandardCharsets;
-
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -24,48 +25,68 @@ public class DataBridge {
     public DataBridge(WebEngine webEngine) {
         this.webEngine = webEngine;
         this.mapper = new ObjectMapper();
+        this.mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         this.generator = new Generator();
     }
 
-    public void sendSchedules(String jsonBuffer, int nbCoursOptionnels) {
+    // Appelé depuis l'accueil lors du clic sur "Générer les horaires"
+    public void sendSchedules(String jsonCourses, String jsonFilter) {
         try {
-            Cours[] repertoireCours = mapper.readValue(jsonBuffer, Cours[].class);
+            Cours[] repertoireCours = mapper.readValue(jsonCourses, Cours[].class);
             for (Cours coursActuel : repertoireCours) {
                 coursActuel.addBidirectionalGroupRelations();
             }
 
-            Groupe[][] horaires = generator.generate(repertoireCours, nbCoursOptionnels);
-            String escapedJson = formatEscapedJson(horaires);
-
-            Platform.runLater(() -> {
-                webEngine.executeScript("displaySchedules(\"" + escapedJson + "\")");
-            });
+            generator.setCourses(repertoireCours);
+            applyFilters(jsonFilter);
 
         } catch (Exception e) {
-            System.err.println("Erreur critique lors de la lecture du JSON : " + e.getMessage());
+            System.err.println("Erreur critique lors de la lecture des cours JSON : " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
-    // Helper de sendSchedules
-    public String formatEscapedJson(Groupe[][] horaires) throws JsonProcessingException {
-        if (horaires.length == 0) return "[]";
+    // Appelé directement lors d'une modification des filtres dans la vue horaires
+    public void applyFilters(String jsonFilter) {
+        try {
+            FilterCriteria filter = (jsonFilter == null || jsonFilter.isBlank())
+                    ? new FilterCriteria()
+                    : mapper.readValue(jsonFilter, FilterCriteria.class);
+
+            Groupe[][] horaires = generator.generate(filter);
+            String resultJson = formatSchedulesJson(horaires);
+
+            Platform.runLater(() -> {
+                JSObject window = (JSObject) webEngine.executeScript("window");
+                window.call("displaySchedules", resultJson);
+            });
+
+        } catch (Exception e) {
+            System.err.println("Erreur critique lors de l'application des filtres : " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    // Helper de sérialisation des horaires vers le front-end
+    public String formatSchedulesJson(Groupe[][] horaires) throws JsonProcessingException {
+        if (horaires == null || horaires.length == 0) return "[]";
 
         List<List<Map<String, Object>>> formattedSchedules = new ArrayList<>();
         for (Groupe[] horaire : horaires) {
             List<Map<String, Object>> formattedHoraire = new ArrayList<>();
             for (Groupe groupe : horaire) {
                 Map<String, Object> groupData = new HashMap<>();
-                groupData.put("sigle", groupe.cours.sigle);
-                groupData.put("nom", groupe.cours.nom);
-                groupData.put("groupe", groupe.nom);
-                groupData.put("periodes", groupe.periodes);
+                groupData.put("sigle", groupe.getCours().getSigle());
+                groupData.put("nom", groupe.getCours().getNom());
+                groupData.put("groupe", groupe.getNom());
+                groupData.put("professeur", groupe.getProfesseur() != null ? groupe.getProfesseur() : "");
+                groupData.put("periodes", groupe.getPeriodes());
                 formattedHoraire.add(groupData);
             }
             formattedSchedules.add(formattedHoraire);
         }
 
-        String resultJson = mapper.writeValueAsString(formattedSchedules);
-        return resultJson.replace("\"", "\\\"").replace("'", "\\'");
+        return mapper.writeValueAsString(formattedSchedules);
     }
 
     // Helper method to get (and create if needed) the data directory
